@@ -53,7 +53,7 @@ class RiseDetector:
 
         for s in SENSORS:
             v = d.get(s)
-            if v is None:
+            if v is None or v <= 0:
                 continue
             h = hist.setdefault(s, deque())
             # While a rise is being held out of the baseline, keep the pre-rise history

@@ -1,33 +1,44 @@
+"""
+Script de pruebas locales para el módulo de evaluación de riesgo.
+Imprime el resultado de distintos escenarios climáticos y de gas.
+"""
+
+from typing import Any, Dict
 import risk
-import json
 
-# Make sure the terminal prints our test results clearly
-print("=== TESTING ZAPOPAN CLIMATE SCORE & RISK LOGIC ===\n")
 
-# Scenario 1: A normal, pleasant day in Zapopan
-d1 = {"temperature": 22.0, "humidity": 70.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
-res1 = risk.evaluar(d1)
-print(f"1. Normal Day (22°C, 70% RH):")
-print(f"   Risk Level: {res1['risk_level']} (Risk: {res1['risk']})")
-print(f"   Reason:     {res1['risk_reason']}\n")
+def imprimir_resultado(id_escenario: int, nombre: str, datos: Dict[str, Any]) -> None:
+    """Ejecuta un escenario y formatea la salida por consola."""
+    res = risk.evaluar(datos)
+    
+    # Formateo visual limpio
+    print(f"[{id_escenario}] {nombre}")
+    print(f"    Datos:  Temp: {datos['temperature']}°C | RH: {datos['humidity']}% | MQ-2: {datos['mq2']}")
+    print(f"    Nivel:  {res.get('risk_level', 'ERROR')} (Riesgo: {res.get('risk', 'N/A')})")
+    print(f"    Razón:  {res.get('risk_reason', 'N/A')}")
+    print("-" * 60)
 
-# Scenario 2: A very hot and dry day (Should trigger the Zapopan local score)
-d2 = {"temperature": 34.0, "humidity": 20.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
-res2 = risk.evaluar(d2)
-print(f"2. Hot & Dry Day (34°C, 20% RH):")
-print(f"   Risk Level: {res2['risk_level']} (Risk: {res2['risk']})")
-print(f"   Reason:     {res2['risk_reason']}\n")
 
-# Scenario 3: Extreme heat (Should trigger your physical rule)
-d3 = {"temperature": 38.0, "humidity": 15.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
-res3 = risk.evaluar(d3)
-print(f"3. Extreme Heat (38°C, 15% RH):")
-print(f"   Risk Level: {res3['risk_level']} (Risk: {res3['risk']})")
-print(f"   Reason:     {res3['risk_reason']}\n")
+def main() -> None:
+    """Ejecuta la batería de escenarios."""
+    print("\n=== TESTING ZAPOPAN CLIMATE SCORE & RISK LOGIC ===\n")
 
-# Scenario 4: Gas alert (Smoke on MQ-2)
-d4 = {"temperature": 22.0, "humidity": 70.0, "mq2": 1600, "mq135": 300, "mq7": 1000, "warm": 1}
-res4 = risk.evaluar(d4)
-print(f"4. Smoke Detected (MQ-2 = 900):")
-print(f"   Risk Level: {res4['risk_level']} (Risk: {res4['risk']})")
-print(f"   Reason:     {res4['risk_reason']}\n")
+    # Escenario 1: Día normal (22°C, 70% HR, gases bajos)
+    d1 = {"temperature": 22.0, "humidity": 70.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
+    imprimir_resultado(1, "Día Normal", d1)
+
+    # Escenario 2: Calor y sequía (34°C, 20% HR)
+    d2 = {"temperature": 34.0, "humidity": 20.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
+    imprimir_resultado(2, "Calor y Sequía", d2)
+
+    # Escenario 3: Calor extremo (38°C, 15% HR) - Dispara regla física
+    d3 = {"temperature": 38.0, "humidity": 15.0, "mq2": 200, "mq135": 300, "mq7": 1000, "warm": 1}
+    imprimir_resultado(3, "Calor Extremo", d3)
+
+    # Escenario 4: Humo detectado (MQ-2 > 1500) - Anula el clima
+    d4 = {"temperature": 22.0, "humidity": 70.0, "mq2": 1600, "mq135": 300, "mq7": 1000, "warm": 1}
+    imprimir_resultado(4, "Humo Detectado", d4)
+
+
+if __name__ == "__main__":
+    main()

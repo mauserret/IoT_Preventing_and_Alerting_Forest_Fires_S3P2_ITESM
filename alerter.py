@@ -24,8 +24,8 @@ TOKEN = config.secret("TELEGRAM_TOKEN")
 CHAT_ID = config.secret("TELEGRAM_CHAT_ID")
 TZ = ZoneInfo("America/Mexico_City")
 
-RANK = {"SIN_DATOS": 0, "NORMAL": 1, "PRECAUCION": 2, "ALERTA": 3, "CRITICO": 4}
-ICON = {"PRECAUCION": "🟡", "ALERTA": "⚠️", "CRITICO": "🔥"}
+RANK = {"SIN_DATOS": 0, "NORMAL": 1, "PRECAUCION": 2, "CRITICO": 3}
+ICON = {"PRECAUCION": "🟡", "CRITICO": "🔥"}
 
 
 def send(text):

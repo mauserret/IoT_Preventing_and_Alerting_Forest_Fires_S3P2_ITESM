@@ -36,7 +36,7 @@ DEFAULTS = {
     "sync": {"every_s": 30, "batch": 500, "keep_days": 7},
     "alerts": {
         "enabled": True,
-        "levels": ["ALERTA", "CRITICO"],
+        "levels": ["CRITICO"],
         "cooldown_s": 600,
         "check_every_s": 5,
         "no_data_minutes": 10,
